@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R&amp;E utils</title>
+<meta name="claude:search" content="A calculator that turns decimal inches or millimeters from CAD into the nearest tape measure mark, such as 2.7 into 2 11/16. Type one number or paste a list. It draws the mark on a ruler and says how far off it is. Also called a decimal to fraction converter or shop math tool.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#061516);--card:light-dark(#fff,#0e2728);--ink:light-dark(#2b3338,#e6efed);--soft:light-dark(#5c676b,#9fb3b1);--line:light-dark(#d3dbda,#2a4748);--teal:light-dark(#006b63,#5cd0b8);--edge:light-dark(#b9d6d1,#37605f);--chip:light-dark(#dff0e7,#15403a);--chipink:light-dark(#17693f,#9be3c4);--tick:light-dark(#2b3338,#c9dad7);--mint:light-dark(#00957f,#2fc79e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Hanken Grotesk","Univers","Helvetica Neue",Helvetica,Arial,sans-serif}
+header{background:linear-gradient(#175f63,#0d4245 60%,#062628);color:#fff;padding:30px 20px 104px}
+.in{max-width:920px;margin:auto}
+h1{font-weight:300;font-size:32px;line-height:1.2;margin:0}
+main{padding:0 20px 56px;margin-top:-72px}
+.card{background:var(--card);border-radius:4px;box-shadow:0 14px 44px #0a2a2b2e;padding:36px clamp(20px,5vw,52px) 30px}
+.two{display:grid;grid-template-columns:1fr 1fr}
+.two>div+div{border-left:1px solid var(--line);padding-left:clamp(20px,5vw,52px)}
+.two>div:first-child{padding-right:clamp(20px,5vw,52px)}
+@media(max-width:660px){.two{grid-template-columns:1fr;gap:26px}.two>div+div{border:0;padding:0}.two>div:first-child{padding:0}}
+.cap,legend{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:0;margin:0 0 12px}
+textarea{display:block;width:100%;min-height:50px;max-height:240px;field-sizing:content;resize:none;font:inherit;font-weight:300;font-size:32px;line-height:1.3;padding:0 0 6px;color:inherit;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;outline:0}
+textarea:focus{border-color:var(--teal);box-shadow:0 1px 0 var(--teal)}
+fieldset{border:0;margin:26px 0 0;padding:0}
+.sets{display:flex;flex-wrap:wrap;gap:0 24px}.seg{display:inline-flex;border:1px solid var(--edge);border-radius:22px;overflow:hidden}
+.seg label{position:relative;display:grid;place-items:center;min-height:42px;padding:0 15px;color:var(--teal);cursor:pointer}
+.seg label+label::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--edge)}
+.seg input{position:absolute;opacity:0}
+.seg label:has(:checked){background:light-dark(#0d4245,#1d6a66);color:#fff}
+.seg label:has(:checked)::before,.seg label:has(:checked)+label::before{background:none}
+.seg:has(:focus-visible),button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#ans{font-weight:300;font-size:clamp(48px,8vw,68px);line-height:1.05;margin:0}
+.sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 0}
+#chip{background:var(--chip);color:var(--chipink);border-radius:14px;padding:2px 11px;font-size:15px}
+#off,#note{color:var(--soft)}#note{margin:8px 0 0;font-size:15px;overflow-wrap:anywhere}
+header .in{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}#theme{margin:-4px -10px 0 0;min-height:44px;width:44px;padding:0;border:0;color:#fff;display:grid;place-items:center}#theme:focus-visible{outline-color:#fff}#theme svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+#tape{display:block;width:100%;height:auto;margin-top:34px;border-top:1px solid var(--tick)}
+.wrap{overflow-x:auto;margin-top:30px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:400}
+th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td:nth-child(2){font-size:20px}
+button{font:inherit;color:var(--teal);margin-top:22px;min-height:44px;padding:0 24px;border:1px solid var(--edge);border-radius:22px;background:none;cursor:pointer}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;color:var(--soft);font-size:15px;margin-top:22px}
+</style></head><body>
+<header><div class="in"><h1>Decimal to tape measure</h1><button id="theme"></button></div></header>
+<main><div class="in"><div class="card">
+<div class="two"><div>
+<label><span class="cap">CAD says</span><textarea id="in" rows="1" autofocus spellcheck="false" autocomplete="off">2.7</textarea></label>
+<div class="sets"><fieldset><legend>Onshape is in</legend><div class="seg">
+<label><input type="radio" name="u" value="in">in</label>
+<label><input type="radio" name="u" value="mm">mm</label></div></fieldset>
+<fieldset><legend>Nearest</legend><div class="seg">
+<label><input type="radio" name="n" value="8">1/8</label>
+<label><input type="radio" name="n" value="16" checked>1/16</label>
+<label><input type="radio" name="n" value="32">1/32</label></div></fieldset></div>
+</div><div aria-live="polite"><span class="cap">Mark it at</span><p id="ans"></p><p class="sub"><span id="chip"></span><span id="off"></span></p><p id="note"></p></div></div>
+<svg id="tape" viewBox="0 0 800 140" role="img" aria-label=""></svg>
+<div class="wrap" id="list" hidden><table><thead><tr><th>CAD says</th><th>Mark it at</th><th>Off by</th></tr></thead><tbody></tbody></table>
+<button id="copy">Copy list</button></div></div>
+<footer><span>Paste a whole list from Onshape. Units you type win over the switch.</span><span>Designed by Rakin Molla. Code by Claude.</span></footer>
+</div></main><script>
+// The whole tool is this function.
+function tape(x, n) {
+  let whole = Math.floor(x);                  // set the whole inches aside
+  let top = Math.round((x - whole) * n);      // 0.7 * 16 = 11.2, rounds to 11
+  if (top === n) { whole += 1; top = 0; }     // 16/16 is just the next inch
+  let bottom = n;
+  while (top && top % 2 === 0) { top /= 2; bottom /= 2; }   // 8/16 becomes 1/2
+  const at = whole + top / bottom;
+  const text = top ? (whole ? whole + " " : "") + top + "/" + bottom : String(whole);
+  return { text: text + '"', at, off: at - x };
+}
+const PENCIL = 0.025; // inches, rough width of a pencil line
+const $ = s => document.querySelector(s), esc = s => s.replace(/[&<>]/g, c => "&#" + c.charCodeAt(0) + ";");
+let cad = "in"; // what a number with no unit means
+try { if (localStorage.getItem("cad") === "mm") cad = "mm"; } catch {}
+const UNIT = { mm: 1 / 25.4, cm: 1 / 2.54, m: 1 / 0.0254, ft: 12, feet: 12, foot: 12, "'": 12, in: 1, inch: 1, inches: 1, '"': 1 };
+const NUM = /(-\s*)?(?:(?:(\d+)[ -]+)?(\d+)\s*\/\s*(\d+)|(\d*\.\d+|\d+\.?))(?:\s*(?:(mm|cm|m|ft|feet|foot|inches|inch|in)(?![a-z])|(['"])))?/gi;
+const tidy = s => s.replace(/[\u2212\u2013]/g, "-").replace(/[\u2019\u2032]/g, "'").replace(/[\u201d\u2033]/g, '"').replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+  // 5' 3 1/2" is one length, not two
+  .replace(/(\d+)\s*(?:'|ft|feet|foot)[ ,-]*(?:(\d+(?:\.\d+)?)(?:[ -]+(\d+)\/(\d+))?)\s*(?:"|inches|inch|in)(?![a-z])/gi, (_, f, i, a, b) => f * 12 + +i + (b ? a / b : 0) + " in");
+function read(s) {
+  return [...tidy(s).matchAll(NUM)].map(m => {
+    const v = m[4] ? (+m[2] || 0) + m[3] / m[4] : parseFloat(m[5]);
+    const x = v * UNIT[(m[6] || m[7] || cad).toLowerCase()];
+    return { raw: m[0].trim(), x, neg: !!m[1] && x > 0, bad: !isFinite(x) };
+  });
+}
+// Whatever is left once the numbers and units are taken out
+const junk = s => tidy(s).replace(NUM, " ").replace(/[\s,;]+/g, " ").trim();
+const amount = o => Math.abs(o) < 0.0005 ? "exact" : Math.abs(o).toFixed(3) + '" ' + (o > 0 ? "too long" : "too short");
+function compare(o) {
+  const r = Math.abs(o) / PENCIL;
+  if (Math.abs(o) < 0.0005) return "Right on the mark";
+  const w = r < .15 ? "way less than" : r < .37 ? "about a quarter of" : r < .65 ? "about half of" : r < .9 ? "a bit less than" : r < 1.15 ? "about" : r < 1.75 ? "a bit more than" : "about " + Math.round(r) + " times";
+  return w[0].toUpperCase() + w.slice(1) + " a pencil line";
+}
+function drawTape(x, t, n) {
+  const a = Math.max(0, Math.min(Math.floor(x), Math.floor(t.at))), px = v => 60 + (v - a) * 680;
+  let s = '<rect width="800" height="150" fill="none"/>';
+  for (let i = -Math.ceil(n * .08); i <= n * 1.08; i++) {
+    const v = a + i / n; if (v < 0) continue;
+    let d = n, k = Math.abs(i); while (k % 2 === 0 && d > 1) { k /= 2; d /= 2; }
+    const h = { 1: 92, 2: 72, 4: 56, 8: 42, 16: 30, 32: 20 }[d], hit = Math.abs(v - t.at) < 1e-9;
+    s += `<rect x="${px(v) - (hit ? 2.5 : .75)}" y="0" width="${hit ? 5 : 1.5}" height="${hit ? 112 : h}" fill="${hit ? "var(--mint)" : "var(--tick)"}"/>`;
+  }
+  for (const v of [a, a + 1]) s += `<text x="${px(v) + 9}" y="${v === t.at ? 134 : 116}" font-size="34" font-weight="300" fill="var(--tick)" font-family="Hanken Grotesk,Helvetica Neue,Arial,sans-serif">${v}</text>`;
+  $("#tape").innerHTML = s; $("#tape").setAttribute("aria-label", "Tape measure with " + t.text + " marked");
+}
+function draw() {
+  const n = +$("[name=n]:checked").value, got = read($("#in").value), one = got[0], left = junk($("#in").value);
+  const drop = [got.some(g => g.neg) && "the minus (it's only direction)", left && "“" + (left.length > 40 ? left.slice(0, 40) + "…" : left) + "”"].filter(Boolean);
+  $("#note").textContent = drop.length ? "Ignored " + drop.join(" and ") : "";
+  $("#tape").style.display = one ? "" : "none"; $("#list").hidden = got.length < 2;
+  if (!one) { $("#ans").textContent = "–"; $("#off").textContent = "Type a number"; $("#chip").hidden = true; return; }
+  const bad = one.bad; $("#tape").style.display = bad ? "none" : "";
+  const t = tape(bad ? 0 : one.x, n);
+  $("#ans").textContent = t.text; $("#off").textContent = compare(t.off); $("#chip").hidden = false; $("#chip").textContent = amount(t.off); drawTape(one.x, t, n);
+  if (bad) { $("#ans").textContent = "–"; $("#chip").hidden = true; $("#off").textContent = "Can't read that one"; }
+  $("tbody").innerHTML = got.map(g => { if (g.bad) return `<tr><td>${esc(g.raw)}</td><td>–</td><td>can't read</td></tr>`; const r = tape(g.x, n); return `<tr><td>${esc(g.raw)}</td><td>${r.text}</td><td>${amount(r.off)}</td></tr>`; }).join("");
+}
+$(`[name=u][value=${cad}]`).checked = true;
+document.querySelectorAll("[name=u]").forEach(r => r.addEventListener("change", () => { cad = r.value; try { localStorage.setItem("cad", cad); } catch {} draw(); }));
+$("#in").addEventListener("input", draw);
+try { const r = $(`[name=n][value="${+localStorage.getItem("nearest")}"]`); if (r) r.checked = true; } catch {}
+document.querySelectorAll("[name=n]").forEach(r => r.addEventListener("change", () => { try { localStorage.setItem("nearest", r.value); } catch {} draw(); }));
+$("#copy").addEventListener("click", async () => {
+  const n = +$("[name=n]:checked").value;
+  try { await navigator.clipboard.writeText(read($("#in").value).map(g => g.raw + "\t" + (g.bad ? "" : tape(g.x, n).text)).join("\n")); $("#copy").textContent = "Copied"; }
+  catch { $("#copy").textContent = "Couldn't copy. Select the table instead."; }
+  setTimeout(() => $("#copy").textContent = "Copy list", 1800);
+});
+const SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4"/></svg>', MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 12A7.2 7.2 0 0 1 8 3.2 7.2 7.2 0 1 0 16.8 12z"/></svg>';
+let theme = null; try { theme = localStorage.getItem("theme"); } catch {}
+const isDark = () => theme ? theme === "dark" : (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+function paint() { if (theme) document.body.style.setProperty("color-scheme", theme, "important"); const d = isDark(); $("#theme").innerHTML = d ? SUN : MOON; $("#theme").setAttribute("aria-label", d ? "Switch to light" : "Switch to dark"); }
+$("#theme").addEventListener("click", () => { theme = isDark() ? "light" : "dark"; try { localStorage.setItem("theme", theme); } catch {} paint(); });
+new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+paint(); draw(); $("#in").focus(); $("#in").select();
+</script></body></html>
