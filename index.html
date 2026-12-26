@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>R&amp;E utils</title>
-<meta name="claude:search" content="A calculator that turns decimal inches or millimeters from CAD into the nearest tape measure mark, such as 2.7 into 2 11/16. Type one number or paste a list. It draws the mark on a ruler and says how far off it is. Also called a decimal to fraction converter or shop math tool.">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="A calculator that turns decimal inches or millimeters from CAD into the nearest tape measure mark, such as 2.7 into 2 11/16. Type one number or paste a list. It draws the mark on a ruler and says how far off it is. Also called a decimal to fraction converter or shop math tool.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#061516);--card:light-dark(#fff,#0e2728);--ink:light-dark(#2b3338,#e6efed);--soft:light-dark(#5c676b,#9fb3b1);--line:light-dark(#d3dbda,#2a4748);--teal:light-dark(#006b63,#5cd0b8);--edge:light-dark(#b9d6d1,#37605f);--chip:light-dark(#dff0e7,#15403a);--chipink:light-dark(#17693f,#9be3c4);--tick:light-dark(#2b3338,#c9dad7);--mint:light-dark(#00957f,#2fc79e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#040706);--card:light-dark(#fff,#0a100d);--ink:light-dark(#2b3338,#e4f2ea);--soft:light-dark(#5c676b,#8fb3a1);--line:light-dark(#d3dbda,#1f3a2e);--teal:light-dark(#006b63,#3df29b);--edge:light-dark(#b9d6d1,#2a4f3e);--chip:light-dark(#dff0e7,#0d2a1d);--chipink:light-dark(#17693f,#7df5b8);--tick:light-dark(#2b3338,#e4f2ea);--mint:light-dark(#00957f,#3df29b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Hanken Grotesk","Univers","Helvetica Neue",Helvetica,Arial,sans-serif}
-header{background:linear-gradient(#175f63,#0d4245 60%,#062628);color:#fff;padding:30px 20px 104px}
+header{background:linear-gradient(light-dark(#175f63,#0d2219),light-dark(#0d4245,#0a1812) 60%,light-dark(#062628,#07120d));color:#fff;padding:30px 20px 104px}
 .in{max-width:920px;margin:auto}
-h1{font-weight:300;font-size:32px;line-height:1.2;margin:0}
+h1{font-weight:200;font-size:32px;line-height:1.2;margin:0}
 main{padding:0 20px 56px;margin-top:-72px}
 .card{background:var(--card);border-radius:4px;box-shadow:0 14px 44px #0a2a2b2e;padding:36px clamp(20px,5vw,52px) 30px}
 .two{display:grid;grid-template-columns:1fr 1fr}
@@ -19,17 +19,17 @@ main{padding:0 20px 56px;margin-top:-72px}
 .two>div:first-child{padding-right:clamp(20px,5vw,52px)}
 @media(max-width:660px){.two{grid-template-columns:1fr;gap:26px}.two>div+div{border:0;padding:0}.two>div:first-child{padding:0}}
 .cap,legend{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:0;margin:0 0 12px}
-textarea{display:block;width:100%;min-height:50px;max-height:240px;field-sizing:content;resize:none;font:inherit;font-weight:300;font-size:32px;line-height:1.3;padding:0 0 6px;color:inherit;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;outline:0}
+textarea{display:block;width:100%;min-height:50px;max-height:240px;field-sizing:content;resize:none;font:inherit;font-weight:200;font-size:32px;line-height:1.3;padding:0 0 6px;color:inherit;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0;outline:0}
 textarea:focus{border-color:var(--teal);box-shadow:0 1px 0 var(--teal)}
 fieldset{border:0;margin:26px 0 0;padding:0}
 .sets{display:flex;flex-wrap:wrap;gap:0 24px}.seg{display:inline-flex;border:1px solid var(--edge);border-radius:22px;overflow:hidden}
 .seg label{position:relative;display:grid;place-items:center;min-height:42px;padding:0 15px;color:var(--teal);cursor:pointer}
 .seg label+label::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--edge)}
 .seg input{position:absolute;opacity:0}
-.seg label:has(:checked){background:light-dark(#0d4245,#1d6a66);color:#fff}
+.seg label:has(:checked){background:light-dark(#0d4245,#3df29b);color:light-dark(#fff,#04140c)}
 .seg label:has(:checked)::before,.seg label:has(:checked)+label::before{background:none}
 .seg:has(:focus-visible),button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-#ans{font-weight:300;font-size:clamp(48px,8vw,68px);line-height:1.05;margin:0}
+#ans{font-weight:200;font-size:clamp(48px,8vw,68px);line-height:1.05;margin:0}
 .sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 0}
 #chip{background:var(--chip);color:var(--chipink);border-radius:14px;padding:2px 11px;font-size:15px}
 #off,#note{color:var(--soft)}#note{margin:8px 0 0;font-size:15px;overflow-wrap:anywhere}
@@ -39,7 +39,7 @@ header .in{display:flex;justify-content:space-between;align-items:flex-start;gap
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{text-align:left;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:400}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
-td:nth-child(2){font-size:20px}
+td:nth-child(2){font-size:20px;font-weight:300}
 button{font:inherit;color:var(--teal);margin-top:22px;min-height:44px;padding:0 24px;border:1px solid var(--edge);border-radius:22px;background:none;cursor:pointer}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;color:var(--soft);font-size:15px;margin-top:22px}
 </style></head><body>
@@ -89,7 +89,7 @@ function read(s) {
 }
 // Whatever is left once the numbers and units are taken out
 const junk = s => tidy(s).replace(NUM, " ").replace(/[\s,;]+/g, " ").trim();
-const amount = o => Math.abs(o) < 0.0005 ? "exact" : Math.abs(o).toFixed(3) + '" ' + (o > 0 ? "too long" : "too short");
+const amount = o => Math.abs(o) < 0.0005 ? "exact" : (Math.abs(o) + 1e-9).toFixed(3) + '" ' + (o > 0 ? "too long" : "too short");
 function compare(o) {
   const r = Math.abs(o) / PENCIL;
   if (Math.abs(o) < 0.0005) return "Right on the mark";
